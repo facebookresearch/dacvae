@@ -5,7 +5,7 @@ __model_version__ = "latest"
 
 import audiotools
 
-audiotools.ml.BaseModel.INTERN += ["dac.**"]
+audiotools.ml.BaseModel.INTERN += ["dacvae.**"]
 audiotools.ml.BaseModel.EXTERN += ["einops"]
 
 

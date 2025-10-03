@@ -9,7 +9,7 @@ from audiotools import AudioSignal
 from audiotools.core import util
 from tqdm import tqdm
 
-from dac.utils import load_model
+from dacvae.utils import load_model
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -29,7 +29,7 @@ def encode(
     win_duration: float = 5.0,
     verbose: bool = False,
 ):
-    """Encode audio files in input path to .dac format.
+    """Encode audio files in input path to .dacvae format.
 
     Parameters
     ----------
@@ -72,7 +72,7 @@ def encode(
         # Load file
         signal = AudioSignal(audio_files[i])
 
-        # Encode audio to .dac format
+        # Encode audio to .dacvae format
         artifact = generator.compress(signal, win_duration, verbose=verbose, **kwargs)
 
         # Compute output path
@@ -81,7 +81,7 @@ def encode(
         if not relative_path.name:
             output_dir = output
             relative_path = audio_files[i]
-        output_name = relative_path.with_suffix(".dac").name
+        output_name = relative_path.with_suffix(".dacvae").name
         output_path = output_dir / output_name
         output_path.parent.mkdir(parents=True, exist_ok=True)
 

@@ -3,9 +3,9 @@ from pathlib import Path
 import argbind
 from audiotools import ml
 
-import dac
+import dacvae
 
-DAC = dac.model.DAC
+DAC = dacvae.model.DAC
 Accelerator = ml.Accelerator
 
 __MODEL_LATEST_TAGS__ = {
@@ -89,7 +89,7 @@ def download(
         Path.home()
         / ".cache"
         / "descript"
-        / "dac"
+        / "dacvae"
         / f"weights_{model_type}_{model_bitrate}_{tag}.pth"
     )
     if not local_path.exists():

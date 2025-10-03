@@ -7,8 +7,8 @@ import torch
 from audiotools import AudioSignal
 from tqdm import tqdm
 
-from dac import DACFile
-from dac.utils import load_model
+from dacvae import DACFile
+from dacvae.utils import load_model
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -56,12 +56,12 @@ def decode(
     generator.to(device)
     generator.eval()
 
-    # Find all .dac files in input directory
+    # Find all .dacvae files in input directory
     _input = Path(input)
-    input_files = list(_input.glob("**/*.dac"))
+    input_files = list(_input.glob("**/*.dacvae"))
 
-    # If input is a .dac file, add it to the list
-    if _input.suffix == ".dac":
+    # If input is a .dacvae file, add it to the list
+    if _input.suffix == ".dacvae":
         input_files.append(_input)
 
     # Create output directory

@@ -2,9 +2,9 @@ import sys
 
 import argbind
 
-from dac.utils import download
-from dac.utils.decode import decode
-from dac.utils.encode import encode
+from dacvae.utils import download
+from dacvae.utils.decode import decode
+from dacvae.utils.encode import encode
 
 STAGES = ["encode", "decode", "download"]
 

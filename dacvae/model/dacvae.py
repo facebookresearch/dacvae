@@ -8,9 +8,9 @@ from audiotools.ml import BaseModel
 from torch import nn
 
 from .base import CodecMixin
-from dac.nn.layers import MsgProcessor, NormConv1d, NormConvTranspose1d, Snake1d, activation
-from dac.nn.quantize import ResidualVectorQuantize
-from dac.nn.bottleneck import VAEBottleneck
+from dacvae.nn.layers import MsgProcessor, NormConv1d, NormConvTranspose1d, Snake1d, activation
+from dacvae.nn.quantize import ResidualVectorQuantize
+from dacvae.nn.bottleneck import VAEBottleneck
 
 
 def init_weights(m):

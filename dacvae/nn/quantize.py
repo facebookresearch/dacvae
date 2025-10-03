@@ -6,7 +6,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
 
-from dac.nn.layers import NormConv1d
+from dacvae.nn.layers import NormConv1d
 
 
 class VectorQuantize(nn.Module):

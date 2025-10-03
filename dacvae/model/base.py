@@ -23,7 +23,7 @@ class DACFile:
     channels: int
     sample_rate: int
     padding: bool
-    dac_version: str
+    dacvae_version: str
 
     def save(self, path):
         artifacts = {
@@ -35,10 +35,10 @@ class DACFile:
                 "chunk_length": self.chunk_length,
                 "channels": self.channels,
                 "padding": self.padding,
-                "dac_version": SUPPORTED_VERSIONS[-1],
+                "dacvae_version": SUPPORTED_VERSIONS[-1],
             },
         }
-        path = Path(path).with_suffix(".dac")
+        path = Path(path).with_suffix(".dacvae")
         with open(path, "wb") as f:
             np.save(f, artifacts)
         return path
@@ -47,7 +47,7 @@ class DACFile:
     def load(cls, path):
         artifacts = np.load(path, allow_pickle=True)[()]
         codes = torch.from_numpy(artifacts["codes"].astype(int))
-        if artifacts["metadata"].get("dac_version", None) not in SUPPORTED_VERSIONS:
+        if artifacts["metadata"].get("dacvae_version", None) not in SUPPORTED_VERSIONS:
             raise RuntimeError(
                 f"Given file {path} can't be loaded with this version of descript-audio-codec."
             )
@@ -215,7 +215,7 @@ class CodecMixin:
 
         codes = torch.cat(codes, dim=-1)
 
-        dac_file = DACFile(
+        dacvae_file = DACFile(
             codes=codes,
             chunk_length=chunk_length,
             original_length=original_length,
@@ -223,14 +223,14 @@ class CodecMixin:
             channels=nac,
             sample_rate=original_sr,
             padding=self.padding,
-            dac_version=SUPPORTED_VERSIONS[-1],
+            dacvae_version=SUPPORTED_VERSIONS[-1],
         )
 
         if n_quantizers is not None:
             codes = codes[:, :n_quantizers, :]
 
         self.padding = original_padding
-        return dac_file
+        return dacvae_file
 
     @torch.no_grad()
     def decompress(
@@ -238,12 +238,12 @@ class CodecMixin:
         obj: Union[str, Path, DACFile],
         verbose: bool = False,
     ) -> AudioSignal:
-        """Reconstruct audio from a given .dac file
+        """Reconstruct audio from a given .dacvae file
 
         Parameters
         ----------
         obj : Union[str, Path, DACFile]
-            .dac file location or corresponding DACFile object.
+            .dacvae file location or corresponding DACFile object.
         verbose : bool, optional
             Prints progress if True, by default False
 
