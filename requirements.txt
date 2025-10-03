@@ -8,3 +8,4 @@ tqdm
 tensorboard
 numba>=0.5.7
 jupyterlab
+huggingface-hub

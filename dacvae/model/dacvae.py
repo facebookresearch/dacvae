@@ -3,6 +3,7 @@ from typing import List, Optional
 from typing import Union
 
 import numpy as np
+import os
 import torch
 from audiotools.ml import BaseModel
 from torch import nn
@@ -11,7 +12,7 @@ from .base import CodecMixin
 from dacvae.nn.layers import MsgProcessor, NormConv1d, NormConvTranspose1d, Snake1d, activation
 from dacvae.nn.quantize import ResidualVectorQuantize
 from dacvae.nn.bottleneck import VAEBottleneck
-
+from huggingface_hub import hf_hub_download
 
 def init_weights(m):
     if isinstance(m, nn.Conv1d):
@@ -695,15 +696,29 @@ class DACVAE(DAC):
             codebook_dim=codebook_dim,
         )
 
+    @classmethod
+    def load(cls, path):
+        if not os.path.exists(path) and path.startswith("facebook/"):
+            path = hf_hub_download(repo_id=path, filename="weights.pth")
+        return super().load(path)
+
+    def _pad(self, wavs):
+        length = wavs.size(-1)
+        if length % self.hop_length:
+            p1d = (0, self.hop_length - (length % self.hop_length))
+            return torch.nn.functional.pad(wavs, p1d, "reflect")
+        else:
+            return wavs
+
     def encode(
         self,
         audio_data: torch.Tensor,
-        n_quantizers: Optional[int] = None,
     ):
-        z = self.encoder(audio_data)
-        z, codes, latents, commitment_loss, codebook_loss = self.quantizer(
-            z, n_quantizers
-        )
+        z = self.encoder(self._pad(audio_data))
+        mean, scale = self.quantizer.in_proj(z).chunk(2, dim=1)
+        encoded_frames, _ = self.quantizer._vae_sample(mean, scale)
+        return encoded_frames
 
-
-        return z, codes, latents, commitment_loss, codebook_loss
+    def decode(self, encoded_frames: torch.Tensor):
+        emb = self.quantizer.out_proj(encoded_frames)
+        return self.decoder(emb)

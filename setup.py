@@ -30,6 +30,7 @@ setup(
         "argbind>=0.3.7",
         "descript-audiotools>=0.7.2",
         "einops",
+        "huggingface-hub",
         "numpy",
         "torch",
         "torchaudio",
