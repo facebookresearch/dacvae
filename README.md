@@ -9,4 +9,21 @@ $ pip install git+https://github.com/facebookresearch/dacvae
 ```
 
 ### Usage
-TODO
+
+```python
+from dacvae import DACVAE
+import torchaudio
+
+
+model = DACVAE.load("facebook/dacvae-watermarked")
+wav, sample_rate = torchaudio.load("/home/mattle/datasets/audiocaps/audio/3ndid3jni7M.flac")
+# Resample to expected sample rate
+resampled = torchaudio.functional.resample(wav, sample_rate, model.sample_rate)
+# Convert stero to mono (if applicable)
+resampled = resampled.mean(dim=0, keepdim=True)
+# Expected shape is batch x 1 x samples
+model_input = resampled.unsqueeze(0)
+encoded = model.encode(model_input)
+# `decoded` shape is `batch x 1 x samples`
+decoded = model.decode(encoded)
+```
