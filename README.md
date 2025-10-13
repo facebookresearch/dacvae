@@ -27,3 +27,9 @@ encoded = model.encode(model_input)
 # `decoded` shape is `batch x 1 x samples`
 decoded = model.decode(encoded)
 ```
+
+## Watermarking
+
+The DAC-VAE decoder has been integrated with [Audioseal](https://github.com/facebookresearch/audioseal) to ensure all audios generated
+contain watermarks that are verifiable independently. We develop a new watermarking model with adapted architecture specifically for 
+DAC-VAE to optimize the high-fidelity outcome. WE also plan to release the detector API so the team can be developed. Stay tuned !
