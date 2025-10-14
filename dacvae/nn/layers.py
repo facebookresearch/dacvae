@@ -49,7 +49,7 @@ def apply_parametrization_norm(module: nn.Module, norm: str = "none"):
     else:
         return module
 
-class NormConv1d(nn.Module):
+class NormConv1d(nn.Conv1d):
     """1D Causal Convolution with padding"""
 
     def __init__(
@@ -64,32 +64,23 @@ class NormConv1d(nn.Module):
         pad_mode: str = "none",  # Padding mode, value: "none", "auto"
         **kwargs
     ):
-        super().__init__()
         if pad_mode == "none":
             pad = (kernel_size - stride) * dilation // 2
         else:
             pad = 0
-        try:
-            self.conv = apply_parametrization_norm(
-                nn.Conv1d(
-                    in_channels,
-                    out_channels,
-                    kernel_size,
-                    stride=stride,
-                    padding=pad,
-                    dilation=dilation,
-                    **kwargs
-                ), norm
-            )
-        except Exception as e:
-            print(f"Error creating Conv1d: {e}")
-            print("Parameters: ")
-            print(f"in_channels={in_channels}, out_channels={out_channels}, kernel_size={kernel_size}, stride={stride}, padding={pad}, dilation={dilation}, kwargs={kwargs}")
-            raise e
 
-        self.stride = stride
-        self.kernel_size = kernel_size
-        self.dilation = dilation
+        super().__init__(
+            in_channels=in_channels,
+            out_channels=out_channels,
+            kernel_size=kernel_size,
+            stride=stride,
+            padding=pad,
+            dilation=dilation,
+            **kwargs
+        )
+
+        apply_parametrization_norm(self, norm)
+
         self.causal = causal
         self.pad_mode = pad_mode
 
@@ -98,10 +89,14 @@ class NormConv1d(nn.Module):
             return x
 
         length = x.shape[-1]
-        effective_kernel_size = (self.kernel_size - 1) * self.dilation + 1
-        padding_total = (effective_kernel_size - self.stride)
-        n_frames = (length - effective_kernel_size + padding_total) / self.stride + 1
-        ideal_length = (math.ceil(n_frames) - 1) * self.stride + (self.kernel_size - padding_total)
+        kernel_size = self.kernel_size if isinstance(self.kernel_size, int) else self.kernel_size[0]
+        dilation = self.dilation if isinstance(self.dilation, int) else self.dilation[0]
+        stride = self.stride if isinstance(self.stride, int) else self.stride[0]
+
+        effective_kernel_size = (kernel_size - 1) * dilation + 1
+        padding_total = (effective_kernel_size - stride)
+        n_frames = (length - effective_kernel_size + padding_total) / stride + 1
+        ideal_length = (math.ceil(n_frames) - 1) * stride + (kernel_size - padding_total)
         extra_padding = ideal_length - length
 
         if self.causal:
@@ -115,10 +110,9 @@ class NormConv1d(nn.Module):
 
     def forward(self, x: torch.Tensor):
         x = self.pad(x)
-        return self.conv(x)
+        return super().forward(x)
 
-
-class NormConvTranspose1d(nn.Module):
+class NormConvTranspose1d(nn.ConvTranspose1d):
     """1D Transposed Convolution with padding"""
 
     def __init__(
@@ -133,7 +127,6 @@ class NormConvTranspose1d(nn.Module):
         pad_mode: str = "none",  # Padding mode, value: "none", "auto"
         **kwargs
     ):
-        super().__init__()
         if pad_mode == "none":
             padding = (stride + 1) // 2
             output_padding = 1 if stride % 2 else 0
@@ -141,21 +134,18 @@ class NormConvTranspose1d(nn.Module):
             padding = 0
             output_padding = 0
 
-        self.convtr = apply_parametrization_norm(
-            nn.ConvTranspose1d(
-                in_channels,
-                out_channels,
-                kernel_size,
-                stride=stride,
-                dilation=dilation,
-                padding=padding,
-                output_padding=output_padding,
-                **kwargs
-            ), norm
+        super().__init__(
+            in_channels=in_channels,
+            out_channels=out_channels,
+            kernel_size=kernel_size,
+            stride=stride,
+            dilation=dilation,
+            padding=padding,
+            output_padding=output_padding,
+            **kwargs
         )
-        self.stride = stride
-        self.kernel_size = kernel_size
-        self.dilation = dilation
+
+        apply_parametrization_norm(self, norm)
         self.causal = causal
         self.pad_mode = pad_mode
 
@@ -163,8 +153,10 @@ class NormConvTranspose1d(nn.Module):
         if self.pad_mode == "none":
             return x
         length = x.shape[-1]
+        kernel_size = self.kernel_size if isinstance(self.kernel_size, int) else self.kernel_size[0]
+        stride = self.stride if isinstance(self.stride, int) else self.stride[0]
 
-        padding_total = self.kernel_size - self.stride
+        padding_total = kernel_size - stride
         if self.causal:
             padding_left = 0
             end = length - padding_total
@@ -178,7 +170,7 @@ class NormConvTranspose1d(nn.Module):
         return x
 
     def forward(self, x):
-        y = self.convtr(x)
+        y = super().forward(x)
         return self.unpad(y)
 
 
