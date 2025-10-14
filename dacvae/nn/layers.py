@@ -145,7 +145,7 @@ class NormConvTranspose1d(nn.ConvTranspose1d):
             **kwargs
         )
 
-        apply_parametrization_norm(self, norm)
+        self = apply_parametrization_norm(self, norm)
         self.causal = causal
         self.pad_mode = pad_mode
 
